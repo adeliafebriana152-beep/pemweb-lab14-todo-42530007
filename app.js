@@ -13,6 +13,13 @@ const ALLOWED_PRIORITIES = ['Tinggi', 'Sedang', 'Rendah'];
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Lab Challenge: allow-list pengurutan
+const SORT_OPTIONS = new Map([
+  ['newest', 'created_at DESC, id DESC'],
+  ['priority', "FIELD(priority, 'Tinggi', 'Sedang', 'Rendah'), id DESC"],
+  ['due', 'due_date IS NULL, due_date ASC, id DESC']
+]);
+
 // Helper Validasi ID Numerik Positif
 const parseValidId = (rawId) => {
   const id = Number(rawId);
@@ -60,11 +67,12 @@ app.get('/api/tasks', async (req, res) => {
     }
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const orderBy = SORT_OPTIONS.get(req.query.sort) || 'is_done ASC, created_at DESC, id DESC';
     const sql = `
       SELECT id, title, category, priority, due_date, is_done, created_at
       FROM tasks
       ${whereClause}
-      ORDER BY is_done ASC, created_at DESC, id DESC
+      ORDER BY is_done ASC, ${orderBy}
     `;
 
     const [rows] = await db.execute(sql, params);

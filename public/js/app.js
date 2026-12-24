@@ -220,8 +220,11 @@ const loadTasks = async () => {
   const requestId = ++latestRequestId;
   const params = new URLSearchParams({
     q: searchInputEl.value.trim(),
-    status: currentFilter
+    status: currentFilter,
+    sort: document.querySelector('#sort-select').value 
   });
+
+  document.querySelector('#sort-select').addEventListener('change', loadTasks);
 
   setViewState('loading');
 
