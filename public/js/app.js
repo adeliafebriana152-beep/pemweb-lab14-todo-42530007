@@ -179,6 +179,15 @@ const renderTasks = (tasks) => {
       meta.appendChild(duePill);
     }
 
+    const today = new Date().toLocaleDateString('en-CA'); // Format YYYY-MM-DD
+    if (!isDone && task.due_date && task.due_date < today) {
+      li.classList.add('is-overdue');
+
+      const overduePill = document.createElement('span');
+      overduePill.className = 'pill pill-overdue';
+      overduePill.textContent = 'Terlambat';
+      meta.appendChild(overduePill);
+    }
     info.append(titleEl, meta);
     left.append(checkbox, info);
 
